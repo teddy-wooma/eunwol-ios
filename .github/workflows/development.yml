@@ -12,7 +12,7 @@ jobs:
           - platform: 2
             platform_name: ios
     
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     steps:
       - name: Checkout repository
         uses: actions/checkout@main
@@ -31,7 +31,7 @@ jobs:
       - name: Setup Xcode Version
         uses: maxim-lobanov/setup-xcode@master
         with:
-          xcode-version: '26.3'
+          xcode-version: '26.5'
 
       - name: Install Dependencies
         run: brew install make ldid temurin@8
