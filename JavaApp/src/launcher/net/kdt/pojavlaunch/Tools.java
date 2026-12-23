@@ -128,6 +128,11 @@ public final class Tools {
                     */
                 }
             }
+            // 은월마을 서버 자동 접속
+            if (!minecraftArgs.contains("--quickPlayMultiplayer")) {
+                minecraftArgs.add("--quickPlayMultiplayer");
+                minecraftArgs.add("giraffemc.com:25565");
+            }
         }
         String[] argsFromJson = JSONUtils.insertJSONValueList(
             splitAndFilterEmpty(

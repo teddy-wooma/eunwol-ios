@@ -22,12 +22,15 @@ public class PojavLauncher {
         try {
             // Some places use macOS-specific code, which is unavailable on iOS
             // In this case, try to get it to use Linux-specific code instead.
-            com.apple.eawt.Application.getApplication();
-            Class clazz = Class.forName("com.apple.eawt.Application");
-            Field field = clazz.getDeclaredField("sApplication");
-            field.setAccessible(true);
-            field.set(null, null);
-            sun.font.FontUtilities.isLinux = true;
+            Class<?> appClass = Class.forName("com.apple.eawt.Application");
+            appClass.getMethod("getApplication").invoke(null);
+            Field appField = appClass.getDeclaredField("sApplication");
+            appField.setAccessible(true);
+            appField.set(null, null);
+            Class<?> fontUtils = Class.forName("sun.font.FontUtilities");
+            Field fontIsLinux = fontUtils.getDeclaredField("isLinux");
+            fontIsLinux.setAccessible(true);
+            fontIsLinux.setBoolean(null, true);
             System.setProperty("java.util.prefs.PreferencesFactory", "java.util.prefs.FileSystemPreferencesFactory");
         } catch (Throwable th) {
             // Not on JRE8, ignore exception
@@ -77,6 +80,34 @@ public class PojavLauncher {
 
         MinecraftAccount account = MinecraftAccount.load(args[0]);
         JMinecraftVersionList.Version version = Tools.getVersionInfo(args[1]);
+        try {
+            EunwolBackend.prepare(account);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            UIKit.showError("은월 런처", "은월 백엔드 승인 실패\n" + t, true);
+            return;
+        }
+        File eunwolGameDir = new File(Tools.DIR_GAME_PROFILE);
+        try {
+            File configDir = new File(eunwolGameDir, "config");
+            if (!configDir.exists()) configDir.mkdirs();
+            Tools.write(new File(configDir, "giraffe-updater.json").getAbsolutePath(),
+                    "{\"enabled\": false}");
+        } catch (Throwable t) {
+            System.out.println("[EunwolSync] 기린 자동 업데이터 설정 실패: " + t);
+        }
+        try {
+            EunwolDistributionSync.sync(eunwolGameDir);
+        } catch (Throwable t) {
+            System.out.println("[EunwolSync] 일반 배포 동기화 실패: " + t);
+        }
+        try {
+            EunwolSecureMods.sync(eunwolGameDir);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            UIKit.showError("은월 런처", "은월 보안 모드 준비 실패\n" + t, true);
+            return;
+        }
         System.out.println("Launching Minecraft " + version.id);
         String configPath;
         if (version.logging != null) {
