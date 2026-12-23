@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import net.kdt.pojavlaunch.value.MinecraftAccount;
+import net.kdt.pojavlaunch.uikit.UIKit;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -32,6 +33,7 @@ public final class EunwolBackend {
     private static volatile String modToken;
     private static volatile String refreshToken;
     private static volatile boolean heartbeatStarted;
+    private static volatile boolean approvalAlertShown;
     private static ScheduledExecutorService heartbeatExecutor;
 
     private EunwolBackend() {
@@ -108,6 +110,16 @@ public final class EunwolBackend {
     }
 
     private static void waitForApproval(String pendingToken, String requestId) throws Exception {
+        if (!approvalAlertShown) {
+            approvalAlertShown = true;
+            try {
+                UIKit.showError("은월 승인 대기",
+                        "관리자 승인을 기다리는 중입니다.\n요청번호: " + requestId
+                                + "\n\n승인되면 자동으로 계속됩니다.", false);
+            } catch (Throwable t) {
+                System.out.println("[EunwolBackend] 승인 대기 알림 표시 실패: " + t);
+            }
+        }
         long deadline = System.currentTimeMillis() + APPROVAL_TIMEOUT_MS;
         while (System.currentTimeMillis() < deadline) {
             Thread.sleep(3000L);
