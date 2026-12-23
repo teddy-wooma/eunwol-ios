@@ -4,7 +4,8 @@
 
 - Release: https://github.com/teddy-wooma/eunwol-ios/releases/tag/v1.0.76-ios.1
 - IPA: `Eunwol-Launcher-iOS-1.0.76.ipa`
-- 현재 IPA는 Amethyst iOS 1.4.0 바이너리에 은월 Java 클래스·브랜딩을 적용한 테스트 빌드입니다.
+- 현재 IPA는 macOS 26 Intel + Xcode 26.5에서 Amethyst iOS 소스로 네이티브 빌드한 테스트 빌드입니다. (Run 51396580136, 2026-12-24 성공)
+- SHA256: `d7362323bc3abb205709f9d31f72bbfa78e6de379aa4d1f002887433e50df698`
 
 ## 지원 환경
 
